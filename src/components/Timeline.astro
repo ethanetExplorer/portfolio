@@ -82,15 +82,16 @@ const { groups } = Astro.props;
 
 	/* The year sits in its own column on wide screens and stays in view while you scroll its entries. */
 	.year {
-		font-size: clamp(1.75rem, 3vw, 2.4rem);
-		font-weight: 400;
+		font-size: clamp(1.5rem, 2.6vw, 2rem);
+		font-weight: 300;
+		letter-spacing: -0.04em;
 		color: var(--copper);
 		font-variant-numeric: lining-nums;
 	}
 
 	@media (min-width: 52rem) {
 		.group {
-			grid-template-columns: 9rem 1fr;
+			grid-template-columns: 8rem 1fr;
 			gap: 2rem;
 		}
 
@@ -188,7 +189,7 @@ const { groups } = Astro.props;
 
 	.title {
 		margin-top: 0.55rem;
-		font-size: 1.35rem;
+		font-size: 1.15rem;
 	}
 
 	.title a {

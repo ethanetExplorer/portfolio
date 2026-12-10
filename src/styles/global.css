@@ -1,4 +1,48 @@
 /*
+ * OpenMono (SIL Open Font License 1.1, see src/fonts/OFL.txt).
+ * https://github.com/anomalyco/openmono
+ */
+@font-face {
+	font-family: 'OpenMono';
+	src: url('../fonts/OpenMono-Light.woff2') format('woff2');
+	font-weight: 300;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'OpenMono';
+	src: url('../fonts/OpenMono-Regular.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'OpenMono';
+	src: url('../fonts/OpenMono-Italic.woff2') format('woff2');
+	font-weight: 400;
+	font-style: italic;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'OpenMono';
+	src: url('../fonts/OpenMono-Medium.woff2') format('woff2');
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'OpenMono';
+	src: url('../fonts/OpenMono-SemiBold.woff2') format('woff2');
+	font-weight: 600 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+/*
  * Design tokens. Change colours here and they apply everywhere.
  * Blue is the primary colour (links, buttons, active filter);
  * copper is the accent (dates, hover underlines, small highlights).
@@ -16,10 +60,10 @@
 	--copper: #a35a26;
 	--copper-soft: #f3e4d8;
 
-	--font-serif: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
-	--font-sans: 'Hanken Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	/* One font everywhere. To change it, edit the @font-face rules above and this line. */
+	--font: 'OpenMono', ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
 
-	--measure: 66ch;
+	--measure: 72ch;
 	--page: 72rem;
 	--gutter: clamp(1rem, 4vw, 2.5rem);
 	--radius: 6px;
@@ -71,10 +115,9 @@ body {
 	margin: 0;
 	background: var(--paper);
 	color: var(--ink);
-	font-family: var(--font-sans);
-	font-size: 1.0625rem;
-	line-height: 1.55;
-	font-feature-settings: 'kern', 'liga';
+	font-family: var(--font);
+	font-size: 1rem;
+	line-height: 1.65;
 	-webkit-font-smoothing: antialiased;
 	min-height: 100vh;
 	display: flex;
@@ -95,10 +138,9 @@ h1,
 h2,
 h3,
 h4 {
-	font-family: var(--font-serif);
 	font-weight: 500;
-	line-height: 1.15;
-	letter-spacing: -0.01em;
+	line-height: 1.2;
+	letter-spacing: -0.02em;
 	margin: 0;
 	text-wrap: balance;
 }
@@ -165,8 +207,8 @@ a:hover {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.5rem;
-	font: 500 0.95rem/1 var(--font-sans);
-	padding: 0.7rem 1.1rem;
+	font: 500 0.9rem/1 var(--font);
+	padding: 0.75rem 1.15rem;
 	border-radius: 999px;
 	border: 1px solid var(--blue);
 	background: var(--blue);
@@ -200,9 +242,8 @@ a:hover {
 
 /* ---------- Long-form writing (project pages, About) ---------- */
 .prose {
-	font-family: var(--font-serif);
-	font-size: 1.2rem;
-	line-height: 1.65;
+	font-size: 1.02rem;
+	line-height: 1.75;
 	max-width: var(--measure);
 }
 
@@ -211,12 +252,12 @@ a:hover {
 }
 
 .prose h2 {
-	font-size: 1.6rem;
+	font-size: 1.4rem;
 	margin-top: 2em;
 }
 
 .prose h3 {
-	font-size: 1.3rem;
+	font-size: 1.15rem;
 	margin-top: 1.6em;
 }
 
@@ -276,7 +317,7 @@ a:hover {
 
 .prose table {
 	border-collapse: collapse;
-	font-family: var(--font-sans);
+	font-family: var(--font);
 	font-size: 0.95rem;
 	width: 100%;
 }

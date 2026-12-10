@@ -99,7 +99,7 @@ If a field is missing or has the wrong type, `npm run dev` and `npm run build` p
 | Name, intro, email, links | `src/site.config.ts`                     |
 | About page text and skills | `src/pages/about.astro`                 |
 | CV                       | Replace `public/cv.pdf` (keep the name)   |
-| Colours and fonts        | Tokens at the top of `src/styles/global.css` |
+| Colours and font         | Tokens at the top of `src/styles/global.css`. The font is OpenMono (files and licence in `src/fonts/`) |
 | Real domain (for SEO)    | `site` in `astro.config.mjs`              |
 
 ## Run it locally
