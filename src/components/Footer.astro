@@ -1,0 +1,51 @@
+---
+import { site } from '../site.config';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+	<div class="wrap inner">
+		<p>&copy; {year} {site.name}</p>
+		<ul>
+			<li><a href={`mailto:${site.email}`}>Email</a></li>
+			<li><a href={site.links.github}>GitHub</a></li>
+			<li><a href={site.links.linkedin}>LinkedIn</a></li>
+			<li><a href={site.cvPath} download>CV (PDF)</a></li>
+		</ul>
+	</div>
+</footer>
+
+<style>
+	.site-footer {
+		margin-top: clamp(4rem, 10vw, 7rem);
+		border-top: 1px solid var(--rule);
+		color: var(--muted);
+		font-size: 0.95rem;
+	}
+
+	.inner {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 1rem;
+		padding-block: 2rem;
+	}
+
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1.25rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	a {
+		color: var(--muted);
+	}
+
+	a:hover {
+		color: var(--ink);
+	}
+</style>

@@ -1,0 +1,307 @@
+/*
+ * Design tokens. Change colours here and they apply everywhere.
+ * Blue is the primary colour (links, buttons, active filter);
+ * copper is the accent (dates, hover underlines, small highlights).
+ */
+:root {
+	color-scheme: light;
+	--paper: #f4f6f9;
+	--surface: #ffffff;
+	--ink: #16203a;
+	--muted: #576178;
+	--rule: #d8dee8;
+	--blue: #1c4fb0;
+	--blue-strong: #143d8c;
+	--on-blue: #ffffff;
+	--copper: #a35a26;
+	--copper-soft: #f3e4d8;
+
+	--font-serif: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+	--font-sans: 'Hanken Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+	--measure: 66ch;
+	--page: 72rem;
+	--gutter: clamp(1rem, 4vw, 2.5rem);
+	--radius: 6px;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		color-scheme: dark;
+		--paper: #0e1422;
+		--surface: #151d2e;
+		--ink: #e6eaf2;
+		--muted: #9ca6b9;
+		--rule: #283247;
+		--blue: #8fb0ff;
+		--blue-strong: #b4caff;
+		--on-blue: #0e1422;
+		--copper: #e3a06b;
+		--copper-soft: #3a2a1f;
+	}
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
+	--paper: #0e1422;
+	--surface: #151d2e;
+	--ink: #e6eaf2;
+	--muted: #9ca6b9;
+	--rule: #283247;
+	--blue: #8fb0ff;
+	--blue-strong: #b4caff;
+	--on-blue: #0e1422;
+	--copper: #e3a06b;
+	--copper-soft: #3a2a1f;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	background: var(--paper);
+	color: var(--ink);
+	font-family: var(--font-sans);
+	font-size: 1.0625rem;
+	line-height: 1.55;
+	font-feature-settings: 'kern', 'liga';
+	-webkit-font-smoothing: antialiased;
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+}
+
+main {
+	flex: 1;
+}
+
+img {
+	max-width: 100%;
+	height: auto;
+	display: block;
+}
+
+h1,
+h2,
+h3,
+h4 {
+	font-family: var(--font-serif);
+	font-weight: 500;
+	line-height: 1.15;
+	letter-spacing: -0.01em;
+	margin: 0;
+	text-wrap: balance;
+}
+
+p {
+	margin: 0;
+	text-wrap: pretty;
+}
+
+a {
+	color: var(--blue);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.18em;
+}
+
+a:hover {
+	text-decoration-color: var(--copper);
+	text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+	outline: 2px solid var(--blue);
+	outline-offset: 3px;
+	border-radius: 2px;
+}
+
+::selection {
+	background: var(--copper-soft);
+}
+
+.wrap {
+	width: 100%;
+	max-width: var(--page);
+	margin-inline: auto;
+	padding-inline: var(--gutter);
+}
+
+.visually-hidden {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+.skip-link {
+	position: absolute;
+	left: 1rem;
+	top: -3rem;
+	background: var(--blue);
+	color: var(--on-blue);
+	padding: 0.5rem 0.9rem;
+	border-radius: var(--radius);
+	z-index: 10;
+}
+
+.skip-link:focus {
+	top: 1rem;
+}
+
+/* ---------- Buttons ---------- */
+.button {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	font: 500 0.95rem/1 var(--font-sans);
+	padding: 0.7rem 1.1rem;
+	border-radius: 999px;
+	border: 1px solid var(--blue);
+	background: var(--blue);
+	color: var(--on-blue);
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.button:hover {
+	background: var(--blue-strong);
+	border-color: var(--blue-strong);
+	text-decoration: none;
+}
+
+.button.secondary {
+	background: transparent;
+	color: var(--blue);
+	border-color: var(--rule);
+}
+
+.button.secondary:hover {
+	border-color: var(--blue);
+	background: transparent;
+}
+
+.button svg {
+	width: 1.05em;
+	height: 1.05em;
+	flex: none;
+}
+
+/* ---------- Long-form writing (project pages, About) ---------- */
+.prose {
+	font-family: var(--font-serif);
+	font-size: 1.2rem;
+	line-height: 1.65;
+	max-width: var(--measure);
+}
+
+.prose > * + * {
+	margin-top: 1.1em;
+}
+
+.prose h2 {
+	font-size: 1.6rem;
+	margin-top: 2em;
+}
+
+.prose h3 {
+	font-size: 1.3rem;
+	margin-top: 1.6em;
+}
+
+.prose h2 + *,
+.prose h3 + * {
+	margin-top: 0.6em;
+}
+
+.prose ul,
+.prose ol {
+	padding-left: 1.3em;
+}
+
+.prose li + li {
+	margin-top: 0.35em;
+}
+
+.prose li::marker {
+	color: var(--copper);
+}
+
+.prose blockquote {
+	margin-inline: 0;
+	padding-left: 1.1em;
+	border-left: 3px solid var(--copper);
+	color: var(--muted);
+	font-style: italic;
+}
+
+.prose img {
+	border-radius: var(--radius);
+	margin-block: 1.6em;
+}
+
+.prose code {
+	font-size: 0.85em;
+	background: var(--surface);
+	border: 1px solid var(--rule);
+	padding: 0.1em 0.35em;
+	border-radius: 4px;
+}
+
+.prose pre {
+	font-size: 0.95rem;
+	line-height: 1.5;
+	padding: 1rem 1.2rem;
+	border-radius: var(--radius);
+	overflow-x: auto;
+}
+
+.prose pre code {
+	background: none;
+	border: 0;
+	padding: 0;
+	font-size: inherit;
+}
+
+.prose table {
+	border-collapse: collapse;
+	font-family: var(--font-sans);
+	font-size: 0.95rem;
+	width: 100%;
+}
+
+.prose th,
+.prose td {
+	text-align: left;
+	padding: 0.5rem 0.75rem;
+	border-bottom: 1px solid var(--rule);
+}
+
+.prose iframe {
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	height: auto;
+	border: 0;
+	border-radius: var(--radius);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation: none !important;
+		transition: none !important;
+		scroll-behavior: auto !important;
+	}
+}

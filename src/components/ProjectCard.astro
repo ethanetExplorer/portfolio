@@ -1,0 +1,106 @@
+---
+import { Image } from 'astro:assets';
+import { formatDate, tagSlug, type Project } from '../lib/projects';
+
+interface Props {
+	project: Project;
+}
+
+const { project } = Astro.props;
+const { title, date, summary, tags, cover, coverAlt } = project.data;
+---
+
+<li class="card" data-tags={tags.map(tagSlug).join(' ')}>
+	<a class="card-link" href={`/projects/${project.id}/`}>
+		<div class="cover">
+			<Image src={cover} alt={coverAlt} widths={[480, 800, 1200]} sizes="(min-width: 64rem) 44rem, 100vw" />
+		</div>
+		<div class="body">
+			<time class="date" datetime={date.toISOString()}>{formatDate(date)}</time>
+			<h3 class="title">{title}</h3>
+			<p class="summary">{summary}</p>
+			{
+				tags.length > 0 && (
+					<p class="tags">
+						<span class="visually-hidden">Topics: </span>
+						{tags.join(', ')}
+					</p>
+				)
+			}
+		</div>
+	</a>
+</li>
+
+<style>
+	.card-link {
+		display: grid;
+		gap: 1.1rem;
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.cover {
+		border-radius: var(--radius);
+		overflow: hidden;
+		background: var(--surface);
+		aspect-ratio: 3 / 2;
+	}
+
+	.cover :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.body {
+		display: grid;
+		gap: 0.45rem;
+		align-content: start;
+	}
+
+	.date {
+		font-family: var(--font-serif);
+		font-size: 1rem;
+		color: var(--copper);
+		font-variant-numeric: lining-nums;
+	}
+
+	.title {
+		font-size: 1.55rem;
+		color: var(--ink);
+	}
+
+	.card-link:hover .title {
+		text-decoration: underline;
+		text-decoration-color: var(--copper);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.15em;
+	}
+
+	.summary {
+		color: var(--muted);
+		max-width: 52ch;
+	}
+
+	.tags {
+		font-size: 0.9rem;
+		color: var(--muted);
+	}
+
+	/* The newest visible project leads, spanning the full width. */
+	@media (min-width: 52rem) {
+		:global(.card:nth-child(1 of :not([hidden]))) .card-link {
+			grid-template-columns: 3fr 2fr;
+			gap: clamp(1.5rem, 4vw, 3rem);
+			align-items: center;
+		}
+
+		:global(.card:nth-child(1 of :not([hidden]))) .title {
+			font-size: clamp(2rem, 3.4vw, 2.75rem);
+		}
+
+		:global(.card:nth-child(1 of :not([hidden]))) .summary {
+			font-size: 1.15rem;
+		}
+	}
+</style>

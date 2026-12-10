@@ -1,0 +1,15 @@
+// Cloudflare Workers config: an assets-only Worker that serves the static Astro build.
+// Docs: https://developers.cloudflare.com/workers/static-assets/
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	// Must match the Worker name you pick when connecting the repo in Workers Builds.
+	"name": "portfolio",
+	"compatibility_date": "2026-12-01",
+	"assets": {
+		"directory": "./dist",
+		// Serve dist/404.html (with a 404 status) for unknown URLs.
+		"not_found_handling": "404-page",
+		// /about and /about/ both work; Astro builds about/index.html.
+		"html_handling": "auto-trailing-slash"
+	}
+}
