@@ -1,11 +1,28 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import { getProjects, tagCounts } from '../lib/projects';
+import Timeline from '../components/Timeline.astro';
+import {
+	categoryCounts,
+	formatDate,
+	formatRange,
+	getCertifications,
+	getEducation,
+	getProjects,
+	getTimeline,
+	hasPage,
+} from '../lib/projects';
 import { site } from '../site.config';
 
-const projects = await getProjects();
-const tags = tagCounts(projects);
+const featured = (await getProjects()).filter(hasPage);
+const categories = categoryCounts(featured);
+const timeline = await getTimeline();
+const education = await getEducation();
+const certifications = await getCertifications();
+const workHref = featured.length ? '#work' : timeline.length ? '#timeline' : undefined;
+
+// Empty sections are hidden on the live site; in `npm run dev` they show a hint instead.
+const dev = import.meta.env.DEV;
 ---
 
 <BaseLayout>
@@ -13,45 +30,122 @@ const tags = tagCounts(projects);
 		<h1 class="intro">{site.intro}</h1>
 		<p class="sub">{site.subIntro}</p>
 		<p class="actions">
-			<a class="button" href="#work">See projects</a>
+			{workHref && <a class="button" href={workHref}>See my work</a>}
 			<a class="button secondary" href="/about/">About me and CV</a>
 		</p>
 	</section>
 
-	<section id="work" class="work wrap" aria-labelledby="work-heading">
-		<div class="work-head">
-			<h2 id="work-heading">Projects</h2>
-			{
-				tags.length > 0 && (
-					<div class="filters" role="group" aria-label="Filter projects by topic">
-						<button type="button" data-filter="all" aria-pressed="true">
-							All <span class="count">{projects.length}</span>
-						</button>
-						{tags.map((t) => (
-							<button type="button" data-filter={t.slug} aria-pressed="false">
-								{t.tag} <span class="count">{t.count}</span>
+	{
+		(featured.length > 0 || dev) && (
+			<section id="work" class="section wrap" aria-labelledby="work-heading">
+				<div class="section-head">
+					<h2 id="work-heading">Projects</h2>
+					{categories.length > 1 && (
+						<div class="filters" role="group" aria-label="Filter projects by category">
+							<button type="button" data-filter="all" aria-pressed="true">
+								All <span class="count">{featured.length}</span>
 							</button>
+							{categories.map((c) => (
+								<button type="button" data-filter={c.slug} aria-pressed="false">
+									{c.label} <span class="count">{c.count}</span>
+								</button>
+							))}
+						</div>
+					)}
+				</div>
+				<p class="visually-hidden" aria-live="polite" id="filter-status" />
+				{featured.length > 0 ? (
+					<ul class="grid">
+						{featured.map((project) => (
+							<ProjectCard project={project} />
 						))}
-					</div>
-				)
-			}
-		</div>
-		<p class="visually-hidden" aria-live="polite" id="filter-status"></p>
+					</ul>
+				) : (
+					<p class="hint">
+						Only visible in dev: no projects with a page yet. Copy <code>src/content/projects/_template.md</code> and keep
+						text below the frontmatter to give a project its own page.
+					</p>
+				)}
+			</section>
+		)
+	}
 
-		{
-			projects.length > 0 ? (
-				<ul class="grid">
-					{projects.map((project) => (
-						<ProjectCard project={project} />
-					))}
-				</ul>
-			) : (
-				<p class="empty">
-					No projects yet. Copy <code>src/content/projects/_template.md</code> to a new file to add your first one.
-				</p>
-			)
-		}
-	</section>
+	{
+		(timeline.length > 0 || dev) && (
+			<section id="timeline" class="section wrap" aria-labelledby="timeline-heading">
+				<div class="section-head">
+					<h2 id="timeline-heading">Timeline</h2>
+					<p class="section-note">Projects and roles, most recent first.</p>
+				</div>
+				{timeline.length > 0 ? (
+					<Timeline groups={timeline} />
+				) : (
+					<p class="hint">
+						Only visible in dev: the timeline is empty. Add projects to <code>src/content/projects/</code> and roles to
+						<code>src/content/experience/</code>.
+					</p>
+				)}
+			</section>
+		)
+	}
+
+	{
+		(education.length > 0 || certifications.length > 0 || dev) && (
+			<div class="credentials wrap">
+				{(education.length > 0 || dev) && (
+					<section id="education" class="section" aria-labelledby="education-heading">
+						<div class="section-head">
+							<h2 id="education-heading">Education</h2>
+						</div>
+						{education.length > 0 ? (
+							<ul class="list">
+								{education.map(({ data }) => (
+									<li>
+										<h3>{data.qualification}</h3>
+										<p class="org">
+											{data.institution}
+											{data.location && `, ${data.location}`}
+										</p>
+										<p class="dates">{formatRange(data.start, data.end, 'year')}</p>
+										{data.details && <p class="details">{data.details}</p>}
+									</li>
+								))}
+							</ul>
+						) : (
+							<p class="hint">
+								Only visible in dev: add entries to <code>src/data/education.yaml</code>.
+							</p>
+						)}
+					</section>
+				)}
+
+				{(certifications.length > 0 || dev) && (
+					<section id="certifications" class="section" aria-labelledby="certifications-heading">
+						<div class="section-head">
+							<h2 id="certifications-heading">Certifications</h2>
+						</div>
+						{certifications.length > 0 ? (
+							<ul class="list">
+								{certifications.map(({ data }) => (
+									<li>
+										<h3>{data.url ? <a href={data.url}>{data.name}</a> : data.name}</h3>
+										<p class="org">{data.issuer}</p>
+										<p class="dates">
+											<time datetime={data.date.toISOString()}>{formatDate(data.date, 'short')}</time>
+										</p>
+									</li>
+								))}
+							</ul>
+						) : (
+							<p class="hint">
+								Only visible in dev: add entries to <code>src/data/certifications.yaml</code>.
+							</p>
+						)}
+					</section>
+				)}
+			</div>
+		)
+	}
 </BaseLayout>
 
 <style>
@@ -82,7 +176,12 @@ const tags = tagCounts(projects);
 		gap: 0.75rem;
 	}
 
-	.work-head {
+	.section + .section,
+	.section + .credentials {
+		margin-top: clamp(4rem, 9vw, 6.5rem);
+	}
+
+	.section-head {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
@@ -93,8 +192,12 @@ const tags = tagCounts(projects);
 		margin-bottom: clamp(2rem, 5vw, 3rem);
 	}
 
-	.work-head h2 {
+	.section-head h2 {
 		font-size: 2rem;
+	}
+
+	.section-note {
+		color: var(--muted);
 	}
 
 	.filters {
@@ -142,25 +245,97 @@ const tags = tagCounts(projects);
 		grid-column: 1 / -1;
 	}
 
-	.empty {
+	/* Education and certifications side by side on wide screens. */
+	.credentials {
+		display: grid;
+		gap: clamp(4rem, 9vw, 6.5rem) clamp(2rem, 5vw, 4rem);
+	}
+
+	.credentials .section {
+		margin-top: 0;
+	}
+
+	@media (min-width: 56rem) {
+		.credentials {
+			grid-template-columns: 3fr 2fr;
+		}
+	}
+
+	.list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.list li {
+		display: grid;
+		gap: 0.2rem;
+		padding-block: 1.1rem;
+	}
+
+	.list li + li {
+		border-top: 1px solid var(--rule);
+	}
+
+	.list li:first-child {
+		padding-top: 0;
+	}
+
+	.list h3 {
+		font-size: 1.3rem;
+	}
+
+	.list h3 a {
+		color: var(--ink);
+		text-decoration-color: var(--rule);
+	}
+
+	.list h3 a:hover {
+		text-decoration-color: var(--copper);
+	}
+
+	.org {
+		color: var(--ink);
+	}
+
+	.dates {
+		font-family: var(--font-serif);
+		color: var(--copper);
+	}
+
+	.details {
+		margin-top: 0.3rem;
 		color: var(--muted);
+		max-width: 56ch;
+	}
+
+	.hint {
+		color: var(--muted);
+		padding: 1rem 1.25rem;
+		border: 1px dashed var(--rule);
+		border-radius: var(--radius);
+		max-width: 46rem;
+	}
+
+	.hint code {
+		font-size: 0.9em;
 	}
 </style>
 
 <script>
 	const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
-	const cards = [...document.querySelectorAll<HTMLElement>('.card')];
+	const cards = [...document.querySelectorAll<HTMLElement>('.grid > .card')];
 	const status = document.getElementById('filter-status');
 
 	function applyFilter(filter: string, updateUrl = true) {
-		// Fall back to "all" if the URL names a tag that doesn't exist.
+		// Fall back to "all" if the URL names a category that doesn't exist.
 		if (!buttons.some((b) => b.dataset.filter === filter)) filter = 'all';
 
 		for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.filter === filter));
 
 		let shown = 0;
 		for (const card of cards) {
-			const match = filter === 'all' || (card.dataset.tags ?? '').split(' ').includes(filter);
+			const match = filter === 'all' || card.dataset.category === filter;
 			card.hidden = !match;
 			if (match) shown++;
 		}
@@ -169,14 +344,14 @@ const tags = tagCounts(projects);
 
 		if (updateUrl) {
 			const url = new URL(location.href);
-			if (filter === 'all') url.searchParams.delete('tag');
-			else url.searchParams.set('tag', filter);
+			if (filter === 'all') url.searchParams.delete('category');
+			else url.searchParams.set('category', filter);
 			history.replaceState(null, '', url);
 		}
 	}
 
 	for (const b of buttons) b.addEventListener('click', () => applyFilter(b.dataset.filter ?? 'all'));
 
-	const initial = new URL(location.href).searchParams.get('tag');
-	if (initial) applyFilter(initial, false);
+	const initial = new URL(location.href).searchParams.get('category');
+	if (initial && buttons.length) applyFilter(initial, false);
 </script>

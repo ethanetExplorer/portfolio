@@ -1,0 +1,14 @@
+# Education, shown on the homepage below the timeline (most recent first).
+# Add one block per qualification. Dates can be YYYY, YYYY-MM or YYYY-MM-DD.
+# Leave the list empty ([]) to hide the section.
+#
+# Example:
+#
+# - qualification: BEng Mechanical Engineering
+#   institution: Your University
+#   start: 2023-09
+#   end: 2027-06          # a future date shows as "expected"
+#   location: Singapore   # optional
+#   details: Second Upper Class Honours (expected). Focus on robotics and control.   # optional
+
+[]

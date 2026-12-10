@@ -2,10 +2,11 @@
 import { Image, getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getProjects, formatDate, tagSlug, type Project } from '../../lib/projects';
+import { getProjects, formatDate, hasPage, slugify, type Project } from '../../lib/projects';
 
+// Only projects with text below their frontmatter get a page.
 export async function getStaticPaths() {
-	const projects = await getProjects();
+	const projects = (await getProjects()).filter(hasPage);
 	return projects.map((project) => ({ params: { id: project.id }, props: { project } }));
 }
 
@@ -14,12 +15,12 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const { title, date, summary, tags, cover, coverAlt, links } = project.data;
+const { title, date, summary, category, cover, coverAlt, links } = project.data;
 const { Content } = await render(project);
-const ogImage = await getImage({ src: cover, width: 1200, format: 'jpg' });
+const ogImage = cover ? await getImage({ src: cover, width: 1200, format: 'jpg' }) : undefined;
 ---
 
-<BaseLayout title={title} description={summary} image={ogImage.src}>
+<BaseLayout title={title} description={summary} image={ogImage?.src}>
 	<article class="wrap">
 		<header class="head">
 			<a class="back" href="/#work">All projects</a>
@@ -31,13 +32,11 @@ const ogImage = await getImage({ src: cover, width: 1200, format: 'jpg' });
 					<dd><time datetime={date.toISOString()}>{formatDate(date)}</time></dd>
 				</div>
 				{
-					tags.length > 0 && (
+					category && (
 						<div>
-							<dt>Topics</dt>
-							<dd class="tag-list">
-								{tags.map((tag) => (
-									<a href={`/?tag=${tagSlug(tag)}#work`}>{tag}</a>
-								))}
+							<dt>Category</dt>
+							<dd>
+								<a href={`/?category=${slugify(category)}#work`}>{category}</a>
 							</dd>
 						</div>
 					)
@@ -84,9 +83,15 @@ const ogImage = await getImage({ src: cover, width: 1200, format: 'jpg' });
 			}
 		</header>
 
-		<figure class="cover">
-			<Image src={cover} alt={coverAlt} widths={[640, 1000, 1400, 2000]} sizes="(min-width: 72rem) 67rem, 100vw" loading="eager" />
-		</figure>
+		{
+			cover ? (
+				<figure class="cover">
+					<Image src={cover} alt={coverAlt} widths={[640, 1000, 1400, 2000]} sizes="(min-width: 72rem) 67rem, 100vw" loading="eager" />
+				</figure>
+			) : (
+				<div class="spacer" />
+			)
+		}
 
 		<div class="prose">
 			<Content />
@@ -154,10 +159,8 @@ const ogImage = await getImage({ src: cover, width: 1200, format: 'jpg' });
 		font-size: 1.1rem;
 	}
 
-	.tag-list {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem 0.9rem;
+	.spacer {
+		height: clamp(2.5rem, 6vw, 4rem);
 	}
 
 	.links {

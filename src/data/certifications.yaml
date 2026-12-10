@@ -1,0 +1,11 @@
+# Certifications, shown on the homepage next to Education (most recent first).
+# Add one block per certification. Leave the list empty ([]) to hide the section.
+#
+# Example:
+#
+# - name: AWS Certified Cloud Practitioner
+#   issuer: Amazon Web Services
+#   date: 2025-08
+#   url: https://www.credly.com/badges/...   # optional link to verify it
+
+[]

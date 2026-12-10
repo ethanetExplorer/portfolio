@@ -1,0 +1,252 @@
+---
+import { formatDate, formatRange, type TimelineGroup } from '../lib/projects';
+
+interface Props {
+	groups: TimelineGroup[];
+}
+
+const { groups } = Astro.props;
+---
+
+<ol class="timeline">
+	{
+		groups.map((group) => (
+			<li class="group">
+				<h3 class="year">{group.label}</h3>
+				<ol class="entries">
+					{group.items.map((item) =>
+						item.kind === 'project' ? (
+							<li class="entry project">
+								<span class="marker" aria-hidden="true" />
+								<article class:list={['card', { linked: item.href }]}>
+									<p class="when">
+										<span class="kind">Project</span>
+										<time datetime={item.project.data.date.toISOString()}>{formatDate(item.project.data.date)}</time>
+									</p>
+									<h4 class="title">
+										{item.href ? <a href={item.href}>{item.project.data.title}</a> : item.project.data.title}
+									</h4>
+									{item.project.data.category && <p class="sub">{item.project.data.category}</p>}
+									<p class="desc">{item.project.data.summary}</p>
+									{item.href && (
+										<p class="more" aria-hidden="true">
+											View project
+										</p>
+									)}
+								</article>
+							</li>
+						) : (
+							<li class="entry role">
+								<span class="marker" aria-hidden="true" />
+								<article class="card">
+									<p class="when">
+										<span class="kind">Role</span>
+										<span>{formatRange(item.role.data.start, item.role.data.end)}</span>
+									</p>
+									<h4 class="title">{item.role.data.role}</h4>
+									<p class="sub">
+										{item.role.data.link ? (
+											<a href={item.role.data.link}>{item.role.data.organisation}</a>
+										) : (
+											item.role.data.organisation
+										)}
+										{item.role.data.location && <span class="location">, {item.role.data.location}</span>}
+									</p>
+									<p class="desc">{item.role.data.summary}</p>
+								</article>
+							</li>
+						),
+					)}
+				</ol>
+			</li>
+		))
+	}
+</ol>
+
+<style>
+	.timeline,
+	.entries {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.group {
+		display: grid;
+		gap: 1rem;
+	}
+
+	.group + .group {
+		margin-top: clamp(2.5rem, 5vw, 3.5rem);
+	}
+
+	/* The year sits in its own column on wide screens and stays in view while you scroll its entries. */
+	.year {
+		font-size: clamp(1.75rem, 3vw, 2.4rem);
+		font-weight: 400;
+		color: var(--copper);
+		font-variant-numeric: lining-nums;
+	}
+
+	@media (min-width: 52rem) {
+		.group {
+			grid-template-columns: 9rem 1fr;
+			gap: 2rem;
+		}
+
+		.year {
+			position: sticky;
+			top: 1.5rem;
+			align-self: start;
+		}
+	}
+
+	/* The vertical line runs through the markers. */
+	.entries {
+		position: relative;
+		display: grid;
+		gap: 1.25rem;
+		padding-left: 2rem;
+	}
+
+	.entries::before {
+		content: '';
+		position: absolute;
+		left: 0.45rem;
+		top: 0.5rem;
+		bottom: 0.5rem;
+		width: 2px;
+		background: var(--rule);
+	}
+
+	.entry {
+		position: relative;
+	}
+
+	.marker {
+		position: absolute;
+		left: calc(-2rem + 0.45rem + 1px);
+		top: 1.55rem;
+		width: 0.85rem;
+		height: 0.85rem;
+		translate: -50% -50%;
+		background: var(--paper);
+		border: 2px solid var(--blue);
+		border-radius: 50%;
+	}
+
+	.project .marker {
+		background: var(--blue);
+	}
+
+	.role .marker {
+		border-color: var(--copper);
+		background: var(--copper);
+		border-radius: 2px;
+		rotate: 45deg;
+	}
+
+	.card {
+		position: relative;
+		background: var(--surface);
+		border: 1px solid var(--rule);
+		border-radius: 10px;
+		padding: 1.1rem 1.35rem 1.25rem;
+		max-width: 46rem;
+	}
+
+	.role .card {
+		border-left: 3px solid var(--copper);
+	}
+
+	.card.linked:hover {
+		border-color: var(--blue);
+	}
+
+	.when {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.35rem 0.75rem;
+		font-size: 0.9rem;
+		color: var(--muted);
+	}
+
+	.kind {
+		font-weight: 600;
+		font-size: 0.8rem;
+		padding: 0.2rem 0.55rem;
+		border-radius: 999px;
+		color: var(--blue);
+		background: color-mix(in srgb, var(--blue) 12%, transparent);
+	}
+
+	.role .kind {
+		color: var(--copper);
+		background: var(--copper-soft);
+	}
+
+	.title {
+		margin-top: 0.55rem;
+		font-size: 1.35rem;
+	}
+
+	.title a {
+		color: var(--ink);
+		text-decoration: none;
+	}
+
+	/* Make the whole card clickable for projects with a page. */
+	.title a::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+	}
+
+	.card.linked:hover .title a {
+		text-decoration: underline;
+		text-decoration-color: var(--copper);
+		text-decoration-thickness: 2px;
+	}
+
+	.title a:focus-visible {
+		outline: none;
+	}
+
+	.card.linked:has(a:focus-visible) {
+		outline: 2px solid var(--blue);
+		outline-offset: 3px;
+	}
+
+	.sub {
+		margin-top: 0.15rem;
+		color: var(--muted);
+		font-size: 0.95rem;
+	}
+
+	.sub a {
+		position: relative;
+		z-index: 1;
+	}
+
+	.desc {
+		margin-top: 0.6rem;
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		line-clamp: 3;
+		overflow: hidden;
+	}
+
+	.more {
+		margin-top: 0.75rem;
+		font-size: 0.92rem;
+		font-weight: 500;
+		color: var(--blue);
+	}
+
+	.more::after {
+		content: ' \2192';
+	}
+</style>

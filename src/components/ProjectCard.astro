@@ -1,32 +1,31 @@
 ---
 import { Image } from 'astro:assets';
-import { formatDate, tagSlug, type Project } from '../lib/projects';
+import { formatDate, projectUrl, slugify, type Project } from '../lib/projects';
 
 interface Props {
 	project: Project;
 }
 
 const { project } = Astro.props;
-const { title, date, summary, tags, cover, coverAlt } = project.data;
+const { title, date, summary, category, cover, coverAlt } = project.data;
 ---
 
-<li class="card" data-tags={tags.map(tagSlug).join(' ')}>
-	<a class="card-link" href={`/projects/${project.id}/`}>
-		<div class="cover">
-			<Image src={cover} alt={coverAlt} widths={[480, 800, 1200]} sizes="(min-width: 64rem) 44rem, 100vw" />
-		</div>
+<li class="card" data-category={category ? slugify(category) : ''}>
+	<a class="card-link" href={projectUrl(project)}>
+		{
+			cover && (
+				<div class="cover">
+					<Image src={cover} alt={coverAlt} widths={[480, 800, 1200]} sizes="(min-width: 64rem) 44rem, 100vw" />
+				</div>
+			)
+		}
 		<div class="body">
-			<time class="date" datetime={date.toISOString()}>{formatDate(date)}</time>
+			<p class="meta">
+				<time datetime={date.toISOString()}>{formatDate(date)}</time>
+				{category && <span class="category">{category}</span>}
+			</p>
 			<h3 class="title">{title}</h3>
 			<p class="summary">{summary}</p>
-			{
-				tags.length > 0 && (
-					<p class="tags">
-						<span class="visually-hidden">Topics: </span>
-						{tags.join(', ')}
-					</p>
-				)
-			}
 		</div>
 	</a>
 </li>
@@ -58,11 +57,22 @@ const { title, date, summary, tags, cover, coverAlt } = project.data;
 		align-content: start;
 	}
 
-	.date {
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 0.9rem;
+	}
+
+	time {
 		font-family: var(--font-serif);
 		font-size: 1rem;
 		color: var(--copper);
-		font-variant-numeric: lining-nums;
+	}
+
+	.category {
+		font-size: 0.88rem;
+		color: var(--muted);
 	}
 
 	.title {
@@ -82,14 +92,9 @@ const { title, date, summary, tags, cover, coverAlt } = project.data;
 		max-width: 52ch;
 	}
 
-	.tags {
-		font-size: 0.9rem;
-		color: var(--muted);
-	}
-
-	/* The newest visible project leads, spanning the full width. */
+	/* The newest visible project leads, spanning the full width, with its cover beside the text. */
 	@media (min-width: 52rem) {
-		:global(.card:nth-child(1 of :not([hidden]))) .card-link {
+		:global(.card:nth-child(1 of :not([hidden]))) .card-link:has(.cover) {
 			grid-template-columns: 3fr 2fr;
 			gap: clamp(1.5rem, 4vw, 3rem);
 			align-items: center;
